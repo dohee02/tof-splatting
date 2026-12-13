@@ -1,0 +1,47 @@
+{
+  "source_pdf": "C:\\Users\\INHA\\Downloads\\ToF-Splatting.pdf",
+  "source_sha256": "5b1af0ef2faf4de61b1e4511c812a1ec7be7efdc62dbceb80adf1d9aca0dfd5b",
+  "attribution": "Andrea Conti et al., ToF-Splatting, Figure 3. Author reconstruction; not our toy result.",
+  "citation": "https://openaccess.thecvf.com/content/ICCV2025/papers/Conti_ToF-Splatting_Dense_SLAM_using_Sparse_Time-of-Flight_Depth_and_Multi-Frame_Integration_ICCV_2025_paper.pdf#page=6",
+  "assets": [
+    {
+      "scene": "office",
+      "path": "C:\\Users\\INHA\\source\\repos\\tof-splatting\\frame-lab\\results-site\\evidence-assets\\paper-figure3-office-mesh.png",
+      "pdf_page": 6,
+      "figure": 3,
+      "xref": 287,
+      "sha256": "01773947194b8e5fe78ae03520083afeb7244f489cabaa4261979a58b23d690e",
+      "dimensions": [
+        1218,
+        698
+      ],
+      "alpha_preserved": true
+    },
+    {
+      "scene": "reception",
+      "path": "C:\\Users\\INHA\\source\\repos\\tof-splatting\\frame-lab\\results-site\\evidence-assets\\paper-figure3-reception-mesh.png",
+      "pdf_page": 6,
+      "figure": 3,
+      "xref": 292,
+      "sha256": "f9106efe8f011759b532a739358bdafff4434e6eca08f32aca8e02ee1b4c9e84",
+      "dimensions": [
+        1218,
+        698
+      ],
+      "alpha_preserved": true
+    },
+    {
+      "scene": "sofa",
+      "path": "C:\\Users\\INHA\\source\\repos\\tof-splatting\\frame-lab\\results-site\\evidence-assets\\paper-figure3-sofa-mesh.png",
+      "pdf_page": 6,
+      "figure": 3,
+      "xref": 296,
+      "sha256": "9bb1fc4a66e6f2de71357aab5dc76ed930efe8158e0a6fce8c36f807c43bbf68",
+      "dimensions": [
+        1218,
+        698
+      ],
+      "alpha_preserved": true
+    }
+  ]
+}

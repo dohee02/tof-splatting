@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Sofa와 Office2에서 네 가지 입력 조건의 dense depth와 ToF filtering 결과를 비교합니다.">
+  <title>Depth Inputs for Multi-Frame Integration in ToF-Splatting</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="depth-layout.css">
+  <script src="assets/data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 이동</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>ToF-Splatting <span class="brand-note">실험 노트</span></a><nav aria-label="페이지 탐색"><a href="#overview">Overview</a><a href="#depth">Depth</a><a href="#filter">ToF filter</a><a href="#discussion">한계와 차이</a></nav></div></header>
+<main id="main">
+<section class="hero wrap" id="top">
+  <p class="eyebrow">ZJUL5-SLAM · Sofa / Office2</p>
+  <h1>Depth Inputs for Multi-Frame Integration in ToF-Splatting</h1>
+  <p class="hero-intro">희소 ToF와 단안 깊이를 결합하는 <b>네 가지 조건</b>을 비교합니다.<br class="desktop-break"> 같은 RGB pair에서 <b>dense depth와 ToF filtering</b>의 변화를 살펴봅니다.</p>
+  <div class="hero-media depth-only">
+    <figure class="video-figure"><div class="figure-label"><span>Office2 · 입력과 깊이 결과</span><span class="small muted">RGB / ToF / Condition 3</span></div><video id="result-video" controls playsinline preload="metadata" aria-label="Office2 RGB, ToF 유지·제거, 조건 3 깊이 비교 영상"></video><figcaption>RGB는 매 프레임, ToF와 depth는 저장된 결과가 나올 때 갱신합니다.</figcaption></figure>
+  </div>
+  <div class="hero-bottom"><span>공개 DoD 기반의 dense depth 비교 실험</span><div><a href="#depth">깊이 비교 보기</a><a class="paper-link" href="https://openaccess.thecvf.com/content/ICCV2025/html/Conti_ToF-Splatting_Dense_SLAM_using_Sparse_Time-of-Flight_Depth_and_Multi-Frame_Integration_ICCV_2025_paper.html" target="_blank" rel="noreferrer">원논문</a></div></div>
+</section>
+
+<section class="section wrap" id="overview">
+  <div class="section-heading"><div><p class="eyebrow">Overview</p><h2>세 가지 ToF-Splatting 아이디어,<br>네 가지 재현 실험 조건</h2></div><p>ToF-Splatting의 깊이 통합 아이디어를<br>공개 모델로 나누어 살펴봅니다.</p></div>
+  <div class="ideas"><article><span class="idea-icon" aria-hidden="true">◫</span><h3>Multi-view</h3><p>현재·과거 RGB와 두 시점의 상대 pose에서 깊이 단서를 얻습니다.</p></article><article><span class="idea-icon" aria-hidden="true">▧</span><h3>Monocular depth</h3><p>Depth Anything V2의 상대 깊이를 거리 관측에 맞춰 보정합니다.</p></article><article><span class="idea-icon" aria-hidden="true">⠿</span><h3>Sparse ToF</h3><p>최대 64개의 거리 관측을 사용하고, 다른 단서와의 불일치를 검사합니다.</p></article></div>
+  <aside class="definition"><b>DoD · Depth on Demand</b><p>RGB pair, 상대 pose, 선택적인 sparse depth hint를 받아 dense depth를 예측하는 공개 모델입니다. <b>빈 hint 조건도 RGB와 pose는 사용합니다.</b></p></aside>
+  <div class="pipeline-heading"><span>공통 입력: 같은 RGB pair · K · 기준 상대 pose</span><span class="small muted">비교 순서 0 → 1 → 2 → 3</span></div>
+  <div class="pipeline" aria-label="조건 0에서 조건 1을 만들고, 조건 2와 3으로 분기하는 실험 흐름">
+    <article class="condition-card" data-condition="0"><span class="condition-number c0">조건 0</span><div><h3>Empty DoD</h3><p>거리 hint 없이 시작</p><code>D₀ = DoD(∅)</code></div></article>
+    <article class="condition-card" data-condition="1"><span class="condition-number c1">조건 1</span><div><h3>DoD + DA V2</h3><p>D₀에 DA V2를 보정해 256개 hint</p><code>D₁ = DoD(H<sub>mono</sub>)</code></div></article>
+    <div class="pipeline-branches"><article class="condition-card" data-condition="2"><span class="condition-number c2">조건 2</span><div><h3>Raw ToF + DA V2</h3><p>원본 ToF로 DA V2 보정</p><code>D₂ = DoD(H<sub>ToF</sub> ∪ H<sub>mono</sub>)</code></div></article><div class="pipeline-sequence" aria-label="조건 2에서 조건 3으로 비교 순서"><span aria-hidden="true">↓</span><span>2 → 3 · 비교 순서</span></div><article class="condition-card" data-condition="3"><span class="condition-number c3">조건 3</span><div><h3>Filtered ToF + DA V2</h3><p>최대 한 점 제거 후 DA V2 재보정</p><code>D₃ = DoD(H<sub>keep</sub> ∪ H<sub>mono</sub>′)</code></div></article></div>
+  </div>
+  <p class="note">화살표 2→3은 비교 순서입니다. 조건 2와 3은 같은 D₁ 이후의 분기이며, D₂를 D₃에 입력하지 않습니다. 식에서 공통 RGB·K·pose 입력은 생략했습니다.</p>
+  <details><summary>거리 보정은 어떻게 하나요?</summary><div class="details-body"><p>DA V2의 상대 inverse depth q를 기준 깊이 z에 맞춰 scale a와 offset b를 구합니다. 조건 1은 D₀를, 조건 2는 원본 ToF를, 조건 3은 남은 ToF를 기준으로 사용합니다.</p><div class="equation">1 / z ≈ a q + b</div><p>이 실험은 보정한 DA V2를 256개 hint로 다시 DoD에 넣습니다. 단안 단서를 네트워크 내부에서 결합하는 원논문과 구현 방식이 다릅니다.</p></div></details>
+</section>
+
+<section class="section wrap" id="depth">
+  <div class="section-heading"><div><p class="eyebrow">Dense depth</p><h2>네 가지 조건의 깊이 비교</h2></div><p>네 조건의 depth와 error를 함께 비교합니다.<br>각 이미지를 선택하면 위에서 크게 확인할 수 있습니다.</p></div>
+  <aside class="definition gt-depth-note"><b>GT depth는 어떻게 측정했나요?</b><p>GT depth는 촬영 장치의 <b>RealSense D435i</b>로 측정한 픽셀별 깊이입니다. 좌우 적외선 영상의 시차(stereo)로 깊이를 구하며, 이 실험은 제공된 depth map의 유효 픽셀을 평가 기준으로 사용합니다. <span class="small"><a href="https://arxiv.org/pdf/2308.14383#page=6" target="_blank" rel="noreferrer">데이터셋 설명</a> · <a href="https://arxiv.org/pdf/2209.13362#page=5" target="_blank" rel="noreferrer">촬영 장치</a> · <a href="https://www.realsenseai.com/stereo-depth-cameras/" target="_blank" rel="noreferrer">센서 원리</a></span></p></aside>
+  <div class="workspace depth-workspace">
+    <div class="workspace-toolbar"><div class="segmented" id="depth-scenes" aria-label="깊이 비교 장면"><button data-scene="office2" aria-pressed="false">Office2</button><button data-scene="sofa" aria-pressed="true">Sofa</button></div><div class="frame-navigation"><button id="previous-frame" aria-label="이전 예시">이전</button><label>Frame <select id="example-frame" aria-label="예시 프레임"></select></label><button id="next-frame" aria-label="다음 예시">다음</button><span id="example-counter" class="small muted"></span></div></div>
+    <div class="depth-layout"><aside class="input-pair"><div class="input-label"><h3>RGB pair</h3><button id="toggle-tof" class="text-button" aria-pressed="false">ToF 영역</button></div><figure><img id="source-rgb" alt="깊이 추정에 사용한 과거 RGB" width="640" height="480"><figcaption id="source-caption"></figcaption></figure><figure><div class="context-image"><img id="target-rgb" alt="현재 RGB 및 선택적 ToF 유지·제거 표시" width="640" height="480"></div><figcaption id="target-caption"></figcaption></figure><div class="input-summary" id="input-summary"></div></aside>
+    <div class="depth-main"><div class="viewer-toolbar"><div><h3 id="current-condition">Condition 3</h3><p id="condition-description" class="small muted"></p></div><div class="segmented compact" id="depth-modes" aria-label="이미지 종류"><button data-mode="depth" aria-pressed="true">Depth</button><button data-mode="error" aria-pressed="false">Abs. error</button></div></div><div class="compare-viewer" id="compare-viewer" tabindex="0" aria-label="GT와 선택 조건 깊이 비교. 슬라이더로 비교 경계를 움직이고 마우스로 픽셀을 읽습니다."><img id="reference-image" alt="GT 깊이" width="640" height="480"><div id="prediction-layer" class="prediction-layer"><img id="prediction-image" alt="선택 조건의 예측 깊이" width="640" height="480"></div><span class="image-label reference-label" id="reference-label">GT</span><span class="image-label prediction-label" id="prediction-label">Condition 3</span><div class="wipe-line" id="wipe-line"><span>↔</span></div><div class="pixel-crosshair" id="pixel-crosshair" hidden></div><input type="range" id="compare-slider" min="0" max="100" value="50" aria-label="GT와 예측 깊이의 비교 경계"></div><div class="pixel-readout" id="pixel-readout">이미지 위에 마우스를 올리면 같은 픽셀의 깊이를 읽습니다.</div><div id="depth-scale" class="scientific-scale"></div></div></div>
+    <div class="condition-thumbnails" id="condition-thumbnails" aria-label="네 조건의 depth와 그 아래 absolute error 이미지"></div>
+    <p class="workspace-note">장면별 10개는 <b>MAE(0) &gt; MAE(1) &gt; MAE(2) &gt; MAE(3)</b>인 개선 예시입니다. 전체 평가 평균은 아래 표에서 확인합니다.</p>
+  </div>
+  <div class="subsection-title"><h3>전체 평가 프레임의 평균</h3><div class="metric-controls"><div class="segmented" id="metric-scenes" aria-label="깊이 지표 장면"><button data-scene="office2" aria-pressed="true">Office2 : 123프레임</button><button data-scene="sofa" aria-pressed="false">Sofa : 101프레임</button></div><div class="unit-switch" role="group" aria-label="페이지의 거리 표시 단위"><span>거리 단위</span><button data-unit="m" aria-pressed="false">m</button><button data-unit="cm" aria-pressed="true">cm</button></div></div></div>
+  <p class="note unit-note">MAE·RMSE·Sq Rel, 픽셀 값과 컬러바의 표시 단위를 함께 바꿉니다. Abs Rel·σ·residual(%)는 변하지 않습니다. 영상에 인쇄된 단위는 m입니다.</p>
+  <div class="table-scroll"><table id="depth-metrics"><caption class="sr-only">네 조건의 전체 프레임 평균 깊이 지표</caption><thead><tr><th>조건</th><th>MAE (<span data-length-unit>cm</span>) ↓</th><th>RMSE (<span data-length-unit>cm</span>) ↓</th><th>Abs Rel ↓</th><th>Sq Rel (<span data-length-unit>cm</span>) ↓</th><th>σ &lt; 1.05 ↑</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="depth-metric-note"></p>
+  <details><summary>지표와 평가 영역</summary><div class="details-body metric-definitions"><div><code>MAE = mean(|d − g|)</code><span>평균 거리 오차</span></div><div><code>RMSE = √mean((d − g)²)</code><span>큰 오차에 더 민감</span></div><div><code>Abs Rel = mean(|d − g| / g)</code><span>거리에 대한 상대 오차</span></div><div><code>Sq Rel = mean((d − g)² / g)</code><span>제곱 오차를 GT 거리로 정규화</span></div><div><code>σ = mean(max(d/g, g/d) &lt; 1.05)</code><span>GT 대비 5% 비율 기준 통과율</span></div><p>d는 예측 깊이, g는 GT입니다. 유한한 0.1 &lt; GT &lt; 10 m 픽셀에서 원본 유효 ToF 중심을 공통 제외합니다. 프레임별 지표를 동일 가중치로 평균하며, 표의 RMSE는 pooled RMSE가 아닙니다. σ의 기준은 일반적인 δ₁의 1.25와 다릅니다.</p></div></details>
+</section>
+
+<section class="section wrap" id="filter">
+  <div class="section-heading"><div><p class="eyebrow">ToF filtering</p><h2>가장 큰 residual 한 점을 검사하기</h2></div><p>각 관측을 정합에서 빼고 검사하는 LOO와<br>MAD 기준으로 최대 한 점을 제거합니다.</p></div>
+  <div class="filter-method"><div><b>Robust alignment</b><p>inverse depth에서 scale·offset을 정합</p><code>1 / tᵢ ≈ a / D₁(uᵢ) + b</code></div><div><b>Leave-one-out</b><p>검사 중인 관측은 정합에서 제외</p><code>eᵢ = |t̂ᵢ − tᵢ| / tᵢ</code></div><div><b>MAD gate</b><p>N ≥ 11일 때 threshold 초과 1위만 제거</p><code>τ = median(e) + 3 · 1.4826 · MAD(e)</code></div></div>
+  <div class="workspace filter-workspace"><div class="workspace-toolbar"><div class="segmented" id="filter-cases" aria-label="ToF 필터 개선 사례"></div></div><div class="filter-layout"><div class="residual-container"><div id="residual-chart" aria-label="LOO residual 순위 그래프"></div><div class="chart-key"><span><i style="--key:#cf4e4b"></i>제거</span><span><i style="--key:#d2a05e"></i>threshold 초과·유지</span><span><i style="--key:#8ba4b8"></i>유지</span><span>막대 선택으로 관측 확인</span></div></div><aside class="observation-panel"><div class="observation-image"><img id="filter-rgb" alt="필터 사례의 현재 RGB" width="640" height="480"><svg id="filter-overlay" viewBox="0 0 640 480" aria-hidden="true"></svg></div><div id="filter-readout"></div></aside></div><div class="filter-conclusion" id="filter-conclusion"></div><section id="sofa-detail" class="sofa-detail" aria-label="Sofa 0766 detailed analysis" hidden></section><details id="diagnostic-images"><summary>이 프레임의 GT · depth · error 보기</summary><div id="diagnostic-gallery" class="diagnostic-gallery"></div></details></div>
+  <p class="note">Residual은 GT 오차가 아닙니다. 큰 residual이 항상 잘못된 ToF를 뜻하지 않으며, 조건 3의 변화에는 점 제거와 DA V2 재보정이 함께 포함됩니다.</p>
+  <details><summary>이전 방식: residual 상위 25% 제거</summary><div class="details-body"><p>이전 Chess 실험에서는 예측 깊이와 ToF의 절대 차이를 기준으로 q = 0.75를 적용했습니다. 실측 ToF 오차를 모사한 56회 비교에서 깊이 MAE는 원본 ToF <b class="length-value" data-metres="0.159983">0.159983 m</b>, q75 필터 <b class="length-value" data-metres="0.163377">0.163377 m</b>였습니다.</p><p>이 결과는 현재 Sofa·Office2의 같은 조건 비교가 아닙니다. 관측을 일정 비율로 제거하는 대신, 현재는 LOO 상대 residual과 MAD threshold를 사용하고 제거 개수를 한 점으로 제한합니다.</p></div></details>
+</section>
+
+<section class="section wrap" id="discussion">
+  <div class="section-heading"><div><p class="eyebrow">Discussion</p><h2>실험의 범위와 ToF-Splatting의 차이</h2></div><p>공유하는 아이디어와 생략한 최적화를<br>구분해서 결과를 읽습니다.</p></div>
+  <div class="comparison-table table-scroll"><table><thead><tr><th></th><th>현재 실험</th><th>ToF-Splatting</th></tr></thead><tbody><tr><th>깊이 통합</th><td>두 RGB를 쓰는 공개 DoD + DA V2 hint 보정</td><td>네 source view와 단안 단서를 통합하는 확장 모듈</td></tr><tr><th>Depth 입력 pose</th><td>기준 상대 pose와 GT 기반 source 선택</td><td>SLAM에서 얻은 pose와 keyframe 사용</td></tr><tr><th>지도 최적화</th><td>이번 깊이 비교에는 Gaussian 지도 최적화 없음</td><td>3D Gaussian 지도를 갱신하며 RGB·depth 최적화</td></tr><tr><th>검증한 범위</th><td>깊이 정확도와 ToF 필터 전후 변화</td><td>전체 SLAM 시스템과 재구성 평가</td></tr></tbody></table></div>
+  <p class="note">현재 실험은 깊이 생성과 필터링의 영향을 비교합니다. 원논문의 전체 SLAM 시스템을 재현한 결과는 아닙니다. <a href="https://openaccess.thecvf.com/content/ICCV2025/papers/Conti_ToF-Splatting_Dense_SLAM_using_Sparse_Time-of-Flight_Depth_and_Multi-Frame_Integration_ICCV_2025_paper.pdf#page=4" target="_blank" rel="noreferrer">원논문 §3.2–3.4</a></p>
+  <div class="subsection-title"><h3>원논문의 reconstruction</h3><span class="small muted">저자 결과 · 이번 실험에서 생성한 mesh가 아닙니다</span></div><div class="paper-meshes" id="paper-meshes"></div>
+  <p class="note">렌더링 깊이를 TSDF로 통합해 추출한 원논문 mesh 예시입니다. Office는 Office2와 다른 시퀀스입니다. <a href="https://openaccess.thecvf.com/content/ICCV2025/papers/Conti_ToF-Splatting_Dense_SLAM_using_Sparse_Time-of-Flight_Depth_and_Multi-Frame_Integration_ICCV_2025_paper.pdf#page=6" target="_blank" rel="noreferrer">원논문 Figure 3</a></p>
+  <div class="closing"><h3>이번 실험에서 확인한 것</h3><p>희소 ToF 결합은 두 장면의 평균 깊이 오차를 줄였습니다. 한 점 필터링의 평균 효과는 작고 프레임마다 다릅니다. 전체 평균과 선택한 개선 예시를 구분해서 결과를 읽어야 합니다.</p></div>
+</section>
+
+<section class="sources wrap" id="sources"><h2>자료와 평가 설정</h2><div class="source-columns"><div><h3>실험 데이터</h3><p>Sofa 101 · Office2 123 평가 RGB pair<br>DoD 0.1.1 / ScanNetV2 · DA V2 Small<br>640×480 · DoD 10 cycles · DA V2 hint 256개</p><div class="download-links" id="download-links"></div></div><div><h3>원문과 코드</h3><a href="https://openaccess.thecvf.com/content/ICCV2025/html/Conti_ToF-Splatting_Dense_SLAM_using_Sparse_Time-of-Flight_Depth_and_Multi-Frame_Integration_ICCV_2025_paper.html" target="_blank" rel="noreferrer">ToF-Splatting · ICCV 2025</a><a href="https://github.com/andreaconti/depth-on-demand" target="_blank" rel="noreferrer">Depth on Demand · 공개 코드</a><a href="https://zju3dv.github.io/tof_slam/" target="_blank" rel="noreferrer">ZJUL5-SLAM · 데이터셋</a><p class="small">논문 수치는 저자 보고값, 나머지 실험 수치는 저장된 예측·평가 결과입니다. 이미지는 표시 범위에서 색이 포화되지만 수치 평가는 원래 깊이와 오차를 사용합니다.</p></div></div></section>
+</main>
+<footer class="wrap">ToF-Splatting · Dense depth 실험<span>Sofa / Office2 · 2026.12.03</span></footer>
+<dialog id="image-dialog"><button id="close-dialog" aria-label="확대 이미지 닫기">닫기</button><img id="dialog-image" alt="확대 이미지"><div id="dialog-scale" class="scientific-scale"></div><p id="dialog-caption"></p></dialog>
+<noscript><p class="wrap">인터랙션과 결과 표를 보려면 JavaScript를 활성화해 주세요.</p></noscript>
+</body>
+</html>

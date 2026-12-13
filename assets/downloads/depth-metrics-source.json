@@ -1,0 +1,278 @@
+{
+  "generated_date": "2026-12-03",
+  "inference_executed": true,
+  "complete": true,
+  "aggregation": "equal-weight mean of per-frame metrics; RMSE is mean of per-frame RMSE",
+  "sigma_definition": "mean(max(prediction/GT, GT/prediction) < 1.05), float64 ratios, strict threshold",
+  "protocol": {
+    "model": {
+      "dod": "0.1.1",
+      "checkpoint": "ScanNetV2",
+      "cycles": 10,
+      "dav2": "depth-anything/Depth-Anything-V2-Small-hf",
+      "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+      "K": [
+        [
+          611.2,
+          0.0,
+          323.4
+        ],
+        [
+          0.0,
+          609.6,
+          244.9
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "torch_seed_per_call": 20261203,
+      "hint_count_stage1": 256,
+      "hint_count_stage2": 256,
+      "torch": "2.8.0+cu128",
+      "cuda": "12.8"
+    },
+    "filter": {
+      "method": "robust inverse-depth alignment + LOO + MAD",
+      "max_removed": 1,
+      "count_gate": "N >= 11; 1/N < 0.10",
+      "mad_multiplier": 3.0,
+      "mad_scale": 1.4826,
+      "selection": "largest valid LOO relative residual strictly above median + 3 * 1.4826 * MAD",
+      "zone_gate": false,
+      "calibration": "refit to kept ToF",
+      "gt_used_for_selection": false
+    },
+    "evaluation_mask": "finite GT and 0.1 < GT < 10 m, excluding original valid ToF centers",
+    "aggregation": "equal-weight mean of per-frame metrics; RMSE is mean of per-frame RMSE",
+    "sigma_definition": "mean(max(prediction/GT, GT/prediction) < 1.05), float64 ratios, strict threshold",
+    "source_selection": "existing ranked RGB pairs, past 6-40 frames, baseline closest to 0.12 m within [0.07, 0.22] m"
+  },
+  "prediction_origins": {
+    "new_inference": 329,
+    "reused_monotonic_export": 20
+  },
+  "source_sha256": {
+    "zju-sofa-sofa2-office2-four-condition-evaluation.json": "59feb94c4b28310e0378b1922148cefcaf6ad45f0e8d20d9a12cf01626be043e"
+  },
+  "scenes": [
+    {
+      "id": "sofa",
+      "label": "Sofa",
+      "evaluation_frames": 101,
+      "eval_pixels": 29801429,
+      "filter_summary": {
+        "removed_frames": 90,
+        "retained_all_frames": 11
+      },
+      "conditions": [
+        {
+          "id": 0,
+          "label": "0 · 빈 힌트 DoD",
+          "metrics": {
+            "mae_m": 0.2811581978555953,
+            "rmse_m": 0.35099666204192853,
+            "abs_rel": 0.16006435365370003,
+            "sq_rel_m": 0.07054309687106916,
+            "sigma_lt_1_05": 0.1859329591162591
+          },
+          "sigma_lt_1_05": 0.1859329591162591,
+          "status": "complete",
+          "source": "zju-sofa-sofa2-office2-four-condition-evaluation.json",
+          "source_selector": "scenes[id=sofa].rows[].scores.0"
+        },
+        {
+          "id": 1,
+          "label": "1 · DoD + DA V2",
+          "metrics": {
+            "mae_m": 0.23784192802734894,
+            "rmse_m": 0.3122375883383326,
+            "abs_rel": 0.13358730706616795,
+            "sq_rel_m": 0.058205252102954255,
+            "sigma_lt_1_05": 0.23459446828889094
+          },
+          "sigma_lt_1_05": 0.23459446828889094,
+          "status": "complete",
+          "source": "zju-sofa-sofa2-office2-four-condition-evaluation.json",
+          "source_selector": "scenes[id=sofa].rows[].scores.1"
+        },
+        {
+          "id": 2,
+          "label": "2 · 원본 ToF 사용",
+          "metrics": {
+            "mae_m": 0.099914250913823,
+            "rmse_m": 0.16687580375093045,
+            "abs_rel": 0.0589461935739411,
+            "sq_rel_m": 0.016532171881840665,
+            "sigma_lt_1_05": 0.615468570607378
+          },
+          "sigma_lt_1_05": 0.615468570607378,
+          "status": "complete",
+          "source": "zju-sofa-sofa2-office2-four-condition-evaluation.json",
+          "source_selector": "scenes[id=sofa].rows[].scores.2"
+        },
+        {
+          "id": 3,
+          "label": "3 · 필터링 ToF 사용",
+          "metrics": {
+            "mae_m": 0.09772985834296387,
+            "rmse_m": 0.16477860834929023,
+            "abs_rel": 0.05769350051437274,
+            "sq_rel_m": 0.01599925428877889,
+            "sigma_lt_1_05": 0.6237092435820605
+          },
+          "sigma_lt_1_05": 0.6237092435820605,
+          "status": "complete",
+          "source": "zju-sofa-sofa2-office2-four-condition-evaluation.json",
+          "source_selector": "scenes[id=sofa].rows[].scores.3"
+        }
+      ]
+    },
+    {
+      "id": "sofa2",
+      "label": "Sofa2",
+      "evaluation_frames": 125,
+      "eval_pixels": 36591789,
+      "filter_summary": {
+        "removed_frames": 113,
+        "retained_all_frames": 12
+      },
+      "conditions": [
+        {
+          "id": 0,
+          "label": "0 · 빈 힌트 DoD",
+          "metrics": {
+            "mae_m": 0.27217512774467467,
+            "rmse_m": 0.34465117430686953,
+            "abs_rel": 0.16468298035860063,
+            "sq_rel_m": 0.07249702771008015,
+            "sigma_lt_1_05": 0.17637673572611468
+          },
+          "sigma_lt_1_05": 0.17637673572611468,
+          "status": "complete",
+          "source": "zju-sofa-sofa2-office2-four-condition-evaluation.json",
+          "source_selector": "scenes[id=sofa2].rows[].scores.0"
+        },
+        {
+          "id": 1,
+          "label": "1 · DoD + DA V2",
+          "metrics": {
+            "mae_m": 0.25059528690576555,
+            "rmse_m": 0.3221936728358269,
+            "abs_rel": 0.1486635535955429,
+            "sq_rel_m": 0.06660568584129214,
+            "sigma_lt_1_05": 0.18115109451444633
+          },
+          "sigma_lt_1_05": 0.18115109451444633,
+          "status": "complete",
+          "source": "zju-sofa-sofa2-office2-four-condition-evaluation.json",
+          "source_selector": "scenes[id=sofa2].rows[].scores.1"
+        },
+        {
+          "id": 2,
+          "label": "2 · 원본 ToF 사용",
+          "metrics": {
+            "mae_m": 0.1092709477841854,
+            "rmse_m": 0.172401482462883,
+            "abs_rel": 0.06818225429952145,
+            "sq_rel_m": 0.022247855981811882,
+            "sigma_lt_1_05": 0.5614666484839356
+          },
+          "sigma_lt_1_05": 0.5614666484839356,
+          "status": "complete",
+          "source": "zju-sofa-sofa2-office2-four-condition-evaluation.json",
+          "source_selector": "scenes[id=sofa2].rows[].scores.2"
+        },
+        {
+          "id": 3,
+          "label": "3 · 필터링 ToF 사용",
+          "metrics": {
+            "mae_m": 0.10857524663209915,
+            "rmse_m": 0.17111552906036376,
+            "abs_rel": 0.0678382429331541,
+            "sq_rel_m": 0.022085821270942687,
+            "sigma_lt_1_05": 0.5652773155198976
+          },
+          "sigma_lt_1_05": 0.5652773155198976,
+          "status": "complete",
+          "source": "zju-sofa-sofa2-office2-four-condition-evaluation.json",
+          "source_selector": "scenes[id=sofa2].rows[].scores.3"
+        }
+      ]
+    },
+    {
+      "id": "office2",
+      "label": "Office2",
+      "evaluation_frames": 123,
+      "eval_pixels": 37103578,
+      "filter_summary": {
+        "removed_frames": 112,
+        "retained_all_frames": 11
+      },
+      "conditions": [
+        {
+          "id": 0,
+          "label": "0 · 빈 힌트 DoD",
+          "metrics": {
+            "mae_m": 0.33081522444641687,
+            "rmse_m": 0.40592948183780764,
+            "abs_rel": 0.23088793002250718,
+            "sq_rel_m": 0.1152594769600688,
+            "sigma_lt_1_05": 0.10202796437603774
+          },
+          "sigma_lt_1_05": 0.10202796437603774,
+          "status": "complete",
+          "source": "zju-sofa-sofa2-office2-four-condition-evaluation.json",
+          "source_selector": "scenes[id=office2].rows[].scores.0"
+        },
+        {
+          "id": 1,
+          "label": "1 · DoD + DA V2",
+          "metrics": {
+            "mae_m": 0.31178440574586874,
+            "rmse_m": 0.36239959908331315,
+            "abs_rel": 0.21514077345287896,
+            "sq_rel_m": 0.09616383042269788,
+            "sigma_lt_1_05": 0.11239308117203041
+          },
+          "sigma_lt_1_05": 0.11239308117203041,
+          "status": "complete",
+          "source": "zju-sofa-sofa2-office2-four-condition-evaluation.json",
+          "source_selector": "scenes[id=office2].rows[].scores.1"
+        },
+        {
+          "id": 2,
+          "label": "2 · 원본 ToF 사용",
+          "metrics": {
+            "mae_m": 0.09410510069834507,
+            "rmse_m": 0.15196040569524455,
+            "abs_rel": 0.06762311910468388,
+            "sq_rel_m": 0.01928964762463863,
+            "sigma_lt_1_05": 0.5514259704465299
+          },
+          "sigma_lt_1_05": 0.5514259704465299,
+          "status": "complete",
+          "source": "zju-sofa-sofa2-office2-four-condition-evaluation.json",
+          "source_selector": "scenes[id=office2].rows[].scores.2"
+        },
+        {
+          "id": 3,
+          "label": "3 · 필터링 ToF 사용",
+          "metrics": {
+            "mae_m": 0.09190547002888308,
+            "rmse_m": 0.1491477656049457,
+            "abs_rel": 0.06644567845737546,
+            "sq_rel_m": 0.0188631398217162,
+            "sigma_lt_1_05": 0.56094574518582
+          },
+          "sigma_lt_1_05": 0.56094574518582,
+          "status": "complete",
+          "source": "zju-sofa-sofa2-office2-four-condition-evaluation.json",
+          "source_selector": "scenes[id=office2].rows[].scores.3"
+        }
+      ]
+    }
+  ]
+}
