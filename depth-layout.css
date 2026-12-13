@@ -70,3 +70,11 @@
 @media(max-width:1060px){.pipeline-branches{grid-template-columns:1fr}.metric-controls{gap:12px}}
 @media(max-width:760px){.depth-main{margin:0 auto}.depth-layout{gap:20px}.sofa-detail-heading{display:block}.sofa-detail-heading>p{max-width:none}.sofa-analysis{grid-template-columns:minmax(0,1fr);gap:18px}#estimate-chart svg{min-width:600px}.sofa-observation dl{grid-template-columns:repeat(2,minmax(0,1fr))}.sofa-change{padding:16px}.sofa-observation{padding:14px}}
 @media(max-width:760px){.hero-media.depth-only{max-width:none}.pipeline-branches{grid-template-columns:1fr}.pipeline-sequence{height:38px}.metric-controls{justify-content:flex-start;gap:12px}.subsection-title{margin-bottom:18px}.unit-note{margin-bottom:14px}.condition-thumbnails{gap:10px}.condition-thumb{padding:7px}.thumb-select{min-height:62px;font-size:14px;align-items:flex-start}.thumb-select .condition-number{margin-top:1px}.mini-scale{padding:8px 2px 7px}.mini-scale .scale-ticks{font-size:14px}.condition-thumb .thumb-metric{font-size:14px}.condition-image img{height:auto}.diagnostic-gallery img{height:auto}}
+
+.project-info{padding-bottom:40px}.project-info details{margin-top:0}.project-info summary{font-weight:650}
+.project-info h3{font-size:16px;margin:26px 0 10px;color:var(--ink)}.project-info .details-body{color:var(--ink)}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.info-grid h3{margin-top:14px}.info-grid p{margin:0;font-size:15px}
+.reference-list{margin:0;padding-left:22px;font-size:14px;line-height:1.65}.reference-list li{margin-bottom:10px;padding-left:4px}.reference-list li::marker{color:var(--muted)}
+.ref-text{display:block}.ref-tag{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:4px;background:var(--accent-bg);color:var(--accent);font-size:13px;font-weight:600}
+.contributions{margin:0;font-size:15px;line-height:1.7}.contributions>div{display:grid;grid-template-columns:80px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}.contributions>div:last-child{border-bottom:0}.contributions dt{font-weight:700}.contributions dd{margin:0;word-break:keep-all}
+@media(max-width:760px){.info-grid{grid-template-columns:1fr;gap:0}.contributions>div{grid-template-columns:1fr;gap:2px}}
